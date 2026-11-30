@@ -6,17 +6,29 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;          //  <-- Esta línea es necesaria para que sepa que el : Response que usamos después, es una clase de Symfony, y no del archivo
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use App\service\TeamService;
 
 class PageController extends AbstractController
 {
     #[Route('/', name: 'index')]    ///Esta línea indica que cuando se pida '/' en este caso, se mostrará 'index'
+    
     public function index(): Response
     {
-        $products = [];
-        return $this->render('page/index.html.twig', [
-            'products' => $products
-        ]);
+        $team = $this->TeamService->getTeam();
+        return $this->render('page/index.html.twig', compact('team'));
     }
+
+    private $productsService;
+    private $teamService;
+    public function __construct(ProductsService $productsService, TeamService $teamService)
+    {
+        // Automáticamente, Symfony sirve estos dos servicios
+        $this->productsService = $productsService;
+        $this->teamService = $teamService;
+    }
+        
+   
+
 
     //Intento de ruta para el about -- Porque lanza un error de que no existe esa ruta en _navigation.html.twig
     #[Route('/about', name: 'about')]   ///Esta línea indica que cuando se pida '/about' en este caso, se mostrará 'about', así con las demás
